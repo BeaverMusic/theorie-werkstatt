@@ -1,0 +1,63 @@
+# Paket für Arch Linux / CachyOS – wird aus dem entpackten App-Ordner gebaut.
+#
+#   cd theorie-werkstatt/paket/arch
+#   makepkg -si          # bauen und installieren
+#   sudo pacman -R theorie-werkstatt   # wieder entfernen
+#
+# Blätter und Einstellungen liegen im Benutzerordner und bleiben bei Updates erhalten.
+
+pkgname=theorie-werkstatt
+pkgver=0.1
+pkgrel=1
+pkgdesc="Theorie-Werkstatt: Arbeitsblätter zur Musiktheorie für den Musikunterricht"
+arch=('any')
+license=('EUPL-1.2' 'MIT' 'OFL-1.1')  # MIT: VexFlow
+depends=('python')
+optdepends=(
+  'chromium: eigenes App-Fenster und PDF-Export (sonst lädt die App einen unsichtbaren Chromium)'
+  'kdialog: Ordnerauswahl unter KDE Plasma'
+  'zenity: Ordnerauswahl unter GNOME und anderen Desktops'
+)
+options=('!debug' '!strip')
+
+# Quelle ist der App-Ordner zwei Ebenen über dieser Datei
+_src="$startdir/../.."
+
+pkgver() {
+  python -c "import sys; sys.path.insert(0, '$_src'); from app import VERSION; print(VERSION)" 2>/dev/null \
+    || echo "$pkgver"
+}
+
+package() {
+  local dest="$pkgdir/opt/$pkgname"
+  install -d "$dest"
+  cp -R "$_src/app" "$_src/web" "$dest/"
+  install -m644 "$_src/theorie_werkstatt.py" "$_src/LIESMICH.md" "$dest/"
+  find "$dest" -name "__pycache__" -type d -prune -exec rm -rf {} +
+  # Vorübersetzen, damit der Start schnell ist (Ordner ist später schreibgeschützt)
+  python -m compileall -q -d "/opt/$pkgname" "$dest" >/dev/null
+
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname" <<EOF
+#!/bin/sh
+# Startet „Theorie-Werkstatt“ (Paket)
+cd /opt/$pkgname || exit 1
+exec python theorie_werkstatt.py "\$@"
+EOF
+
+  install -Dm644 "$_src/app/icon.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/$pkgname.png"
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$pkgname.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Theorie-Werkstatt
+Comment=Arbeitsblätter zur Musiktheorie
+Exec=$pkgname
+Icon=$pkgname
+Terminal=false
+Categories=Education;Office;
+StartupNotify=false
+EOF
+
+  install -Dm644 "$_src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  # Lizenz der mitgelieferten Schriften
+  install -Dm644 "$_src/web/fonts/LIZENZ.txt" "$pkgdir/usr/share/licenses/$pkgname/schriften-OFL.txt"
+}

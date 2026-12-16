@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vorschau</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="sheet.css">
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { overflow-y: auto; overflow-x: hidden; }
+  #stage { transform-origin: 0 0; width: 210mm; padding: 0 0 12px; }
+  #stage .page { box-shadow: 0 1px 3px rgba(0,0,0,.18), 0 8px 24px rgba(0,0,0,.10); }
+  #stage .page + .page { margin-top: 10mm; }
+  /* Einzelne Aufgabe neu würfeln: beim Überfahren hervorheben */
+  #stage.pick [data-task] { cursor: pointer; border-radius: 4px; transition: background-color .12s; }
+  #stage.pick [data-task]:hover { background: rgba(60, 110, 200, .10); outline: 1px dashed rgba(60, 110, 200, .55); }
+  /* Aufgaben per Ziehen an der Überschrift verschieben */
+  #stage .block-head h2 { cursor: grab; border-radius: 4px; }
+  #stage .block-head h2:hover { background: rgba(60, 110, 200, .08); }
+  body.moving, body.moving * { cursor: grabbing !important; user-select: none; }
+  #stage .moving-block { opacity: .35; }
+  #drop-line { position: fixed; left: 0; right: 0; height: 0; border-top: 3px solid #3c6ec8; pointer-events: none; z-index: 5; display: none; }
+  #stage [data-task] { cursor: grab; }
+  #stage.pick [data-task] { cursor: pointer; }
+  #drop-vline { position: fixed; width: 0; border-left: 3px solid #3c6ec8; pointer-events: none; z-index: 5; display: none; }
+  #drop-line::before { content: ""; position: absolute; left: 4px; top: -7px; width: 11px; height: 11px; border-radius: 50%; background: #3c6ec8; }
+</style>
+</head>
+<body>
+<div id="sizer"><div id="stage"></div></div>
+<div id="drop-line"></div>
+<div id="drop-vline"></div>
+<script src="vendor/vexflow/vexflow-bravura.js"></script>
+<script src="core/random.js"></script>
+<script src="core/theory.js"></script>
+<script src="core/rhythm.js"></script>
+<script src="core/tasks.js"></script>
+<script src="core/sheetcode.js"></script>
+<script src="sheet.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>

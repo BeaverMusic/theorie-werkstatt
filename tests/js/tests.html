@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Theorie-Werkstatt: Tests</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 2em; }
+  .ok { color: #2E6B4F; } .fail { color: #A3302A; font-weight: 600; }
+</style>
+<script>window.addEventListener("error", (e) => { window.__loadError = String(e.message) + " (" + e.filename + ":" + e.lineno + ")"; });</script>
+</head>
+<body>
+<div id="out">Tests laufen …</div>
+<script src="../../web/vendor/vexflow/vexflow-bravura.js"></script>
+<script src="../../web/core/random.js"></script>
+<script src="../../web/core/theory.js"></script>
+<script src="../../web/core/rhythm.js"></script>
+<script src="../../web/core/tasks.js"></script>
+<script src="../../web/core/sheetcode.js"></script>
+<script src="runner.js"></script>
+<script src="test_random.js"></script>
+<script src="test_theory.js"></script>
+<script src="test_rhythm.js"></script>
+<script src="test_tasks.js"></script>
+<script src="test_sheetcode.js"></script>
+</body>
+</html>

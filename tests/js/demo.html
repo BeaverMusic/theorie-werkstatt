@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Demo-Blatt</title>
+<link rel="stylesheet" href="../../web/fonts/fonts.css">
+<link rel="stylesheet" href="../../web/sheet.css">
+<style>body { margin: 0; background: #888; padding: 10px; }</style>
+<script>window.__log = []; window.addEventListener("error", (e) => { window.__shotError = e.message + " " + e.filename + ":" + e.lineno; });</script>
+</head>
+<body>
+<div id="out"></div>
+<script src="../../web/vendor/vexflow/vexflow-bravura.js"></script>
+<script src="../../web/core/random.js"></script>
+<script src="../../web/core/theory.js"></script>
+<script src="../../web/core/rhythm.js"></script>
+<script src="../../web/core/tasks.js"></script>
+<script src="../../web/sheet.js"></script>
+<script>
+(async function () {
+  try {
+    const q = new URLSearchParams(location.search);
+    const level = q.get("level") || null;
+    const K = TW.tasks;
+    const types = (q.get("types") || "noten,intervalle,akkorde,rhythmus").split(",");
+    const blocks = types.map((t, i) => ({ ...K.newBlock(t, level), id: "b" + i }));
+    if (q.get("opts")) Object.assign(blocks[0].opts, JSON.parse(q.get("opts")));
+    const sheet = { title: "Musiktheorie – Übung", seed: q.get("seed") || "demo1234", groups: 2, blocks };
+    const r = await Sheet.render(document.getElementById("out"), sheet, { group: "A", solution: q.get("sol") === "1", settings: { header_school: "Musik" }, code: "tw1-demo" });
+    window.__log.push(r);
+    if (q.get("dump")) for (const b of blocks) window.__log.push(K.generateBlock(sheet, b, "A", {}).map((t) => `${t.clef} ${t.notes.map((n) => TW.theory.name(n)).join(" ")} | ${t.prompt} | ${t.answer}`));
+  } catch (e) { window.__shotError = String(e && e.stack || e); }
+  window.__shotReady = true;
+})();
+</script>
+</body>
+</html>

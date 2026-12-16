@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+dist/
+build/
+*.dmg
+paket/arch/src/
+paket/arch/pkg/
+paket/arch/*.pkg.tar.*
+
+# Arbeitsauftrag, nur lokal
+PROMPT.md
