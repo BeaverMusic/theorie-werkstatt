@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "0.2.1"; // muss zu app/__init__.py passen
+  const APP_VERSION = "0.3"; // muss zu app/__init__.py passen
   const { esc } = window.Sheet;
   const K = TW.tasks, M = TW.theory, RND = TW.random;
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -26,7 +26,7 @@
     code: "",
   };
   const KIND_LABEL = { blaetter: "Blatt", vorlagen: "Vorlage" };
-  const TYPE_COLOR = { noten: "#2f6fb0", intervalle: "#2e8a5f", akkorde: "#a0522d", rhythmus: "#7a4fb5", tonleitern: "#b0862f" };
+  const TYPE_COLOR = { noten: "#2f6fb0", intervalle: "#2e8a5f", akkorde: "#a0522d", rhythmus: "#7a4fb5", tonleitern: "#b0862f", kadenzen: "#3f7f8c" };
 
   // ------------------------------------------------------------------ Ladeanzeige
 

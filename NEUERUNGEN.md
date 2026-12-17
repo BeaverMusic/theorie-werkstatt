@@ -1,5 +1,12 @@
 # Neuerungen
 
+## 0.3
+Neu
+- Neuer Aufgabentyp Kadenzen: T – S – D – T und weitere Kadenzen (T – D – T, T – S – T, T – S – T – D – T, T – Sp – D – T, Trugschluss, mit Doppeldominante) notieren oder bestimmen, in Dur und Moll (mit Dur-Dominante), wahlweise mit D⁷.
+- Ohne Stimmführung als Dreiklänge (ohne Bass, mit vorgegebenem Bass oder Bass selbst schreiben).
+- Mit Stimmführung vierstimmig im Klavier- oder Chorsatz; vorgegeben werden nichts, der erste Basston, alle Basstöne oder der erste Akkord, dazu die Anfangslage. Die Lösung folgt den Stimmführungsregeln und wird vor dem Anzeigen geprüft.
+- Beschriftung mit Funktionen oder Stufen; Hinweise zu den Regeln und Grenzen in README und LIESMICH.
+
 ## 0.2.1
 Geändert
 - Tonleitern: Ganz- und Halbtonschritte verbinden die Noten jetzt schräg von Notenkopf zu Notenkopf (Ganzton eckig, Halbton als Dach, übermäßige Sekunde als Dach mit „1½“).

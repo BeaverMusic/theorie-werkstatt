@@ -642,9 +642,150 @@
     key: (t) => `${t.form}:${t.fifths}:${t.clef}`,
   };
 
+  // ---------------------------------------------------------------- Kadenzen
+
+  const V = () => root.TW.voicing;
+  const LAGE_NAME = { oktav: "Oktavlage", terz: "Terzlage", quint: "Quintlage" };
+
+  const kadenzen = {
+    label: "Kadenzen",
+    short: "Kadenzen",
+    schema(o) {
+      const four = o.satz === "vierstimmig";
+      const setzen = o.mode !== "bestimmen";
+      return [
+        { key: "mode", label: "Aufgabe", kind: "select", options: [["setzen", "Kadenz notieren"], ["bestimmen", "Kadenz bestimmen (Funktionen/Stufen eintragen)"], ["gemischt", "gemischt"]] },
+        F.count(1, 8),
+        { key: "progs", label: "Kadenzen", kind: "checks", columns: 1, options: Object.entries(V().PROGRESSIONS).map(([k, p]) => [k, p.label]) },
+        { key: "modes", label: "Tongeschlecht", kind: "checks", options: [["dur", "Dur"], ["moll", "Moll (mit Dur-Dominante)"]] },
+        { key: "maxAcc", label: "Tonarten bis zu wie vielen Vorzeichen", kind: "number", min: 0, max: 7 },
+        { key: "d7", label: "Dominantseptakkord vor der Tonika", kind: "select", options: [["nein", "nein (D)"], ["ja", "ja (D⁷)"], ["gemischt", "gemischt"]] },
+        { key: "labels", label: "Beschriftung", kind: "select", options: [["funktionen", "Funktionen (T, S, D)"], ["stufen", "Stufen (I, IV, V)"]] },
+        { key: "satz", label: "Satz", kind: "select", options: [["dreiklaenge", "Dreiklänge ohne Stimmführungsregeln"], ["vierstimmig", "vierstimmig mit Stimmführungsregeln"]] },
+        ...(!four ? [{ key: "bass", label: "Bass", kind: "select", options: [["ohne", "ohne Bass (ein System)"], ["vorgegeben", "Bass vorgegeben, Akkorde ergänzen"], ["schreiben", "Bass und Akkorde schreiben"]] }] : []),
+        ...(four ? [
+          { key: "layout", label: "Satzart", kind: "select", options: [["klavier", "Klaviersatz (3 Stimmen rechts, Bass links)"], ["chor", "Chorsatz (Sopran/Alt, Tenor/Bass)"]] },
+          ...(o.layout === "chor" ? [{ key: "spacing", label: "Lage der Oberstimmen", kind: "select", options: [["eng", "enge Lage"], ["weit", "weite Lage"]] }] : []),
+          { key: "lage", label: "Anfangslage (Sopran)", kind: "select", options: [["zufall", "zufällig"], ["oktav", "Oktavlage"], ["terz", "Terzlage"], ["quint", "Quintlage"], ["frei", "frei (nicht angeben)"]] },
+          ...(setzen ? [{ key: "vorgabe", label: "Vorgegeben", kind: "select", options: [["nichts", "nichts"], ["startbass", "erster Basston"], ["bass", "alle Basstöne"], ["akkord", "erster Akkord"]] }] : []),
+          { key: "d7form", label: "D⁷ und Auflösung", kind: "select", options: [["vollstaendig", "D⁷ vollständig → T ohne Quinte"], ["unvollstaendig", "D⁷ ohne Quinte → T vollständig"]] },
+          { key: "spDouble", label: "Verdopplung in Sp", kind: "select", options: [["terz", "Terz verdoppeln"], ["grundton", "Grundton verdoppeln"]] },
+        ] : []),
+        { key: "keysig", label: "Vorzeichen", kind: "select", options: [["ja", "als Generalvorzeichen"], ["nein", "als Versetzungszeichen an den Noten"]] },
+        F.doubles,
+      ];
+    },
+    defaults(level) {
+      const g = grade(level);
+      const base = { mode: "setzen", count: 2, progs: ["grund"], modes: ["dur"], maxAcc: 2, d7: "nein", labels: "funktionen",
+        satz: "dreiklaenge", bass: "ohne", layout: "klavier", spacing: "eng", lage: "zufall", vorgabe: "akkord",
+        d7form: "vollstaendig", spDouble: "terz", keysig: "ja", doubles: false };
+      if (g <= 7) return base;
+      if (g <= 9) return { ...base, maxAcc: 3, progs: ["grund", "authentisch", "plagal"], bass: "vorgegeben" };
+      if (g <= 10) return { ...base, maxAcc: 3, modes: ["dur", "moll"], satz: "vierstimmig", vorgabe: "akkord" };
+      return { ...base, count: 3, maxAcc: 4, modes: ["dur", "moll"], satz: "vierstimmig", progs: ["grund", "erweitert", "sp", "trug"], d7: "gemischt", vorgabe: "startbass" };
+    },
+    normalize(o) {
+      return {
+        mode: oneOf(o.mode, ["setzen", "bestimmen", "gemischt"], "setzen"),
+        count: clamp(asInt(o.count, 2), 1, 8),
+        progs: subset(o.progs, Object.keys(V().PROGRESSIONS), ["grund"]),
+        modes: subset(o.modes, ["dur", "moll"], ["dur"]),
+        maxAcc: clamp(asInt(o.maxAcc, 2), 0, 7),
+        d7: oneOf(o.d7, ["nein", "ja", "gemischt"], "nein"),
+        labels: oneOf(o.labels, ["funktionen", "stufen"], "funktionen"),
+        satz: oneOf(o.satz, ["dreiklaenge", "vierstimmig"], "dreiklaenge"),
+        bass: oneOf(o.bass, ["ohne", "vorgegeben", "schreiben"], "ohne"),
+        layout: oneOf(o.layout, ["klavier", "chor"], "klavier"),
+        spacing: oneOf(o.spacing, ["eng", "weit"], "eng"),
+        lage: oneOf(o.lage, ["zufall", "oktav", "terz", "quint", "frei"], "zufall"),
+        vorgabe: oneOf(o.vorgabe, ["nichts", "startbass", "bass", "akkord"], "akkord"),
+        d7form: oneOf(o.d7form, ["vollstaendig", "unvollstaendig"], "vollstaendig"),
+        spDouble: oneOf(o.spDouble, ["terz", "grundton"], "terz"),
+        keysig: oneOf(o.keysig, ["ja", "nein"], "ja"),
+        doubles: !!o.doubles,
+      };
+    },
+    title: () => "Kadenzen",
+    instruction(o) {
+      const what = o.labels === "stufen" ? "Stufen" : "Funktionen";
+      if (o.mode === "bestimmen") return `Bestimme die Akkorde der Kadenzen und trage die ${what} ein.`;
+      let s;
+      if (o.satz === "vierstimmig") {
+        s = `Setze die Kadenzen vierstimmig im ${o.layout === "chor" ? "Chorsatz" : "Klaviersatz"}`
+          + `${o.layout === "chor" && o.spacing === "weit" ? " (weite Lage)" : " (enge Lage)"}. Achte auf die Stimmführung.`;
+      } else {
+        s = "Notiere die Akkorde der Kadenzen als Dreiklänge in Grundstellung"
+          + (o.bass === "schreiben" ? " und schreibe die Grundtöne in den Bass." : o.bass === "vorgegeben" ? " über dem Bass." : ".");
+      }
+      return o.mode === "gemischt" ? `${s} Wo die Akkorde schon stehen, trage die ${what} ein.` : s;
+    },
+    generate(rng, o, ctx) {
+      const mode = o.mode === "gemischt" ? rng.pick(["setzen", "bestimmen"]) : o.mode;
+      const four = o.satz === "vierstimmig";
+      for (let k = 0; k < 200; k++) {
+        const progId = rng.pick(o.progs);
+        const prog = V().PROGRESSIONS[progId];
+        const kmodes = o.modes.filter((m) => !(prog.dur && m === "moll"));
+        if (!kmodes.length) continue;
+        const kmode = rng.pick(kmodes);
+        const key = { fifths: rng.int(-o.maxAcc, o.maxAcc), mode: kmode };
+        const withD7 = progId !== "trug" && (o.d7 === "ja" || (o.d7 === "gemischt" && rng.chance(0.5)));
+        const fns = prog.fns.map((f, i) => (f === "D" && withD7 && prog.fns[i + 1] === "T" ? "D7" : f));
+        const chords = fns.map((f) => V().chordOf(key, f));
+        if (!o.doubles && chords.some((c) => c.tones.some((t) => Math.abs(t.alter) >= 2))) continue;
+        const minor = kmode === "moll";
+        const labels = chords.map((c) => V().label(c, minor, o.labels));
+        const names = chords.map((c) => M.chordSymbol(c.root, c.type, 0, ctx && ctx.chordNames));
+        const keyName = M.keyName(key);
+        const task = { type: "kadenzen", mode, satz: o.satz, key, fifths: key.fifths, keysig: o.keysig === "ja", keyName,
+          prog: progId, fns, labels, names, solvable: true, hint: "", answer: labels.join(" – ") };
+        if (!four) {
+          task.upper = chords.map((c) => V().stacked(c));
+          task.bass = o.bass === "ohne" ? null : V().bassLine(chords);
+          task.givenUpper = chords.map(() => mode === "bestimmen");
+          task.givenBass = chords.map(() => mode === "bestimmen" || o.bass === "vorgegeben");
+          task.prompt = keyName;
+          return task;
+        }
+        const lage = o.lage === "zufall" || o.lage === "frei" ? rng.pick(["oktav", "terz", "quint"]) : o.lage;
+        const opts = { layout: o.layout, spacing: o.layout === "chor" ? o.spacing : "eng", lage, d7form: o.d7form, spDouble: o.spDouble };
+        const res = V().realize(chords, opts);
+        if (!res && (mode === "bestimmen" || chords.every((c) => c.safe))) continue; // kein Satz möglich: andere Tonart
+        task.layout = o.layout;
+        task.lage = lage;
+        if (res) { task.voices = res.voices; task.roles = res.roles; }
+        else { task.solvable = false; task.voices = null; }
+        const vorgabe = mode === "bestimmen" ? "alles" : o.vorgabe;
+        task.givenUpper = chords.map((_, i) => vorgabe === "alles" || (vorgabe === "akkord" && i === 0));
+        task.givenBass = chords.map((_, i) => vorgabe === "alles" || vorgabe === "bass" || ((vorgabe === "akkord" || vorgabe === "startbass") && i === 0));
+        if (!task.solvable) {
+          // ohne sicheren Satz nur Grundtöne zeigen, wenn sie vorgegeben sind
+          task.bass = V().bassLine(chords);
+        }
+        const showLage = mode === "setzen" && o.lage !== "frei" && vorgabe !== "akkord";
+        task.prompt = keyName + (showLage ? ` · beginne in ${LAGE_NAME[lage]}` : "");
+        if (mode === "setzen" && task.solvable && vorgabe !== "akkord") {
+          task.hint = o.lage === "frei" ? "Beispiellösung – andere Lagen sind auch richtig" : "Beispiellösung – auch in anderer Oktave richtig";
+        }
+        return task;
+      }
+      if (four && mode === "bestimmen" && o.progs.every((id) => V().PROGRESSIONS[id].fns.some((f) => !V().FUNCS[f].safe))) {
+        throw new Error("Die Doppeldominante lässt sich im vierstimmigen Satz noch nicht bestimmen lassen (keine sicheren Regeln). Bitte weitere Kadenzen oder Dreiklänge wählen.");
+      }
+      if (four) {
+        throw new Error("Mit diesen Einstellungen lässt sich keine der gewählten Kadenzen regelgerecht setzen "
+          + "(z. B. geht ein vollständiger D⁷ in enger Lage nicht in jeder Anfangslage). Bitte eine andere Anfangslage, "
+          + "„D⁷ ohne Quinte“, eine andere Verdopplung oder weitere Kadenzen wählen.");
+      }
+      throw new Error("Mit diesen Einstellungen lässt sich keine Kadenz bilden. Bitte mehr Tonarten oder Doppelvorzeichen erlauben.");
+    },
+    key: (t) => `${t.prog}:${t.fifths}:${t.key.mode}:${t.fns.join("")}`,
+  };
+
   // ---------------------------------------------------------------- Bausteine und Blätter
 
-  const TYPES = { noten, intervalle, akkorde, rhythmus, tonleitern }; // Reihenfolge nicht ändern (Blattcode)
+  const TYPES = { noten, intervalle, akkorde, rhythmus, tonleitern, kadenzen }; // Reihenfolge nicht ändern (Blattcode)
 
   // Notenschrift je Baustein: klassisch (Bravura) oder Jazz (Petaluma, handschriftlich)
   const FONT_FIELD = { key: "font", label: "Notenschrift", kind: "select", options: [["klassisch", "klassisch"], ["jazz", "Jazz (handschriftlich, Petaluma)"]] };

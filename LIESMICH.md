@@ -1,9 +1,9 @@
 # Theorie-Werkstatt
 
 Erstellt Arbeitsblätter zur Musiktheorie (DIN A4) mit Lösungsblatt: Noten lesen und
-schreiben, Intervalle, Drei- und Vierklänge und Rhythmus.
+schreiben, Intervalle, Drei- und Vierklänge, Rhythmus, Tonleitern und Kadenzen.
 
-Stand: **Version 0.2.1**. Enthalten sind Editor mit Live-Vorschau, fünf Aufgabentypen
+Stand: **Version 0.3**. Enthalten sind Editor mit Live-Vorschau, sechs Aufgabentypen
 mit vielen Einstellungen, Voreinstellungen je Klassenstufe (5–13), Gruppen A–F, PDF-Export,
 Bilder einzelner Aufgaben, Vorlagen, Blattcodes sowie Installation, Update und
 Deinstallation für macOS, Windows und Arch Linux.
@@ -29,7 +29,7 @@ Für PDFs und Bilder nutzt sie einen unsichtbaren Chromium:
 
 ### macOS mit dem Installationsabbild
 
-1. **„Theorie-Werkstatt-0.2.1.dmg“** von der Releases-Seite
+1. **„Theorie-Werkstatt-0.3.dmg“** von der Releases-Seite
    (github.com/BeaverMusic/theorie-werkstatt) doppelklicken. Im Fenster liegen
    die App, eine Verknüpfung zu „Programme“ und eine kurze Anleitung.
 2. **„Theorie-Werkstatt“ doppelklicken.** Die App bietet an, sich selbst nach
@@ -233,6 +233,20 @@ wenn ein Blatt an ein anderes anschließt.
   Klammer (1), Halbtonschritte als Dach (½), die übermäßige Sekunde im
   harmonischen Moll als Dach mit 1½; auf Wunsch sollen die Schülerinnen und Schüler sie selbst
   kennzeichnen.
+- **Kadenzen:** T – S – D – T und weitere Kadenzen (T – D – T, T – S – T,
+  T – S – T – D – T, T – Sp – D – T, Trugschluss, mit Doppeldominante), alle
+  Akkorde in Grundstellung, in Dur und Moll (mit Dur-Dominante), wahlweise mit D⁷.
+  Beschriftung mit Funktionen (T, s, D⁷) oder Stufen (I, iv, V⁷). Ohne
+  Stimmführung als Dreiklänge (ohne Bass, mit vorgegebenem Bass oder Bass selbst
+  schreiben); mit Stimmführung vierstimmig im Klaviersatz oder Chorsatz (enge
+  oder weite Lage). Vorgeben lassen sich nichts, der erste Basston, alle
+  Basstöne oder der erste Akkord, dazu die Anfangslage (Oktav-, Terz-,
+  Quintlage). Wählbar sind auch der vollständige oder unvollständige D⁷ und die
+  Verdopplung in der Sp. Die Lösung entsteht mit den Regeln (keine Quint- und
+  Oktavparallelen, gemeinsame Töne liegen lassen, Leitton aufwärts, Septime
+  abwärts) und wird vor dem Anzeigen geprüft; liegende Töne sind gestrichelt
+  verbunden. Für die Doppeldominante gibt es im vierstimmigen Satz noch keine
+  sicheren Regeln: Dort steht im Lösungsblatt „Lösung durch die Lehrkraft“.
 - **Rhythmus:** fehlende Notenwerte in einen Takt eintragen, Taktstriche setzen
   oder die Taktart bestimmen. Taktarten von 2/4 bis 12/8, auch 5/4 und 7/8 mit
   wählbarer Gruppierung. Pausen, Sechzehntel, Punktierungen, Haltebögen, Triolen
@@ -275,6 +289,55 @@ und lassen sich von dort wiederherstellen.
 
 Tastenkürzel: Cmd/Strg+S speichert sofort (sonst speichert die App von selbst),
 Cmd/Strg+P öffnet den PDF-Dialog.
+
+## Kadenzen: Hinweise
+
+- **Grundstellung:** Alle Akkorde stehen in Grundstellung, der Bass hat immer den
+  Grundton. Moll steht immer mit Dur-Dominante (harmonisches Moll, Leitton erhöht).
+  T – Sp – D – T und der Trugschluss gibt es nur in Dur.
+- **Regeln der Lösung:** Der vierstimmige Satz entsteht durch eine Suche über alle
+  erlaubten Lagen; gewählt wird der Satz mit den kürzesten Wegen, gemeinsame Töne
+  bleiben liegen. Verboten sind Quint- und Oktavparallelen (auch in Gegenbewegung),
+  verdeckte Quinten und Oktaven zwischen Sopran und Bass bei Sprung im Sopran,
+  Stimmkreuzungen, übermäßige Sekunden und Tritonus-Sprünge. Der Leitton steigt
+  zum Grundton, die Septime des D⁷ geht schrittweise abwärts. Im Trugschluss ist die
+  Terz der Tp verdoppelt. Jede Lösung wird vor dem Anzeigen nach denselben Regeln
+  geprüft.
+- **D⁷:** Entweder vollständig mit Auflösung in eine Tonika ohne Quinte (dreifacher
+  Grundton) oder ohne Quinte mit Auflösung in eine vollständige Tonika. Der D⁷ steht
+  nur direkt vor der Tonika, nicht im Trugschluss.
+- **Sp:** Verdopplung der Terz oder des Grundtons, wählbar.
+- **Nicht jede Kombination ist in enger Lage möglich.** Ein vollständiger D⁷ lässt
+  sich nur dann ohne Parallelen und ohne zwei Stimmen auf demselben Ton auflösen,
+  wenn seine Terz oben liegt. Mit fester Anfangslage geht deshalb z. B. die
+  Grundkadenz mit vollständigem D⁷ in Quintlage nicht, ebenso der Trugschluss in
+  Quintlage; mit Sp (Terz verdoppelt) und vollständigem D⁷ geht der Klaviersatz in
+  keiner Anfangslage. Bei solchen Einstellungen nimmt das Programm eine andere der
+  gewählten Kadenzen, eine andere Tonart oder – bei zufälliger Anfangslage – eine
+  andere Lage. Eine gewählte Kadenz kann in einer bestimmten Lage also nie
+  vorkommen. Geht gar nichts, erklärt eine Meldung im Editor, was sich ändern lässt
+  (andere Anfangslage, „D⁷ ohne Quinte“, andere Verdopplung, weitere Kadenzen).
+- **Kein Einklang:** Zwei Stimmen auf demselben Ton sind ausgeschlossen, auch im
+  Chorsatz. Damit fällt auch die Auflösung des vollständigen D⁷ in Terzlage weg, bei
+  der zwei Stimmen auf demselben Grundton landen.
+- **Chorsatz:** ganze Noten, zwei Stimmen je System (Sopran/Alt, Tenor/Bass), ohne
+  Notenhälse. Die Stimmen unterscheiden sich nur durch die Tonhöhe. Der Tenor liegt
+  möglichst um a, damit im Bassschlüssel wenige Hilfslinien nötig sind.
+- **Beispiellösungen:** Ist die Oktave oder die Anfangslage nicht vorgegeben, sind
+  mehrere Lösungen richtig. Das Lösungsblatt zeigt dann eine davon mit dem Hinweis
+  „Beispiellösung – auch in anderer Oktave richtig“ bzw. „… andere Lagen sind auch
+  richtig“. Ist der erste Akkord vorgegeben, ist die Lösung eindeutig.
+- **Doppeldominante:** Für den vierstimmigen Satz gibt es dafür noch keine sicheren
+  Regeln. Die Aufgabe wird erzeugt, im Lösungsblatt steht „Lösung durch die
+  Lehrkraft“. Als Dreiklänge (ohne Stimmführung) hat sie eine normale Lösung. Beim
+  Bestimmen im vierstimmigen Satz kommt sie nicht vor.
+- **Beschriftung:** Funktionen (T, S, D, D⁷, Sp, Tp, DD; in Moll t und s klein) oder
+  Stufen (I, IV, V, V⁷, ii, vi, V/V; Moll- und verminderte Akkorde klein). Die
+  Lösung nennt zusätzlich die Akkorde (z. B. G, Am, D7), liegende Töne sind
+  gestrichelt verbunden.
+- **Voreinstellungen je Klassenstufe:** Klasse 5–7 Grundkadenz als Dreiklänge,
+  Klasse 8–9 mit vorgegebenem Bass und T – D – T / T – S – T, Klasse 10 vierstimmig
+  auch in Moll, Klasse 11–13 zusätzlich Sp, Trugschluss und D⁷.
 
 ## Wo liegen meine Daten?
 

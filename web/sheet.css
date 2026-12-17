@@ -79,3 +79,6 @@ svg .tw-sol, svg .tw-sol * { fill: var(--sol); stroke: var(--sol); }
 .scale-head .prompt-inline { font-weight: 700; font-size: 11pt; }
 .scale-answer { display: flex; align-items: flex-end; gap: 2mm; margin: 0 0 0 8mm; width: 90mm; font-size: 10pt; }
 .scale-answer .answer { flex: 1; }
+.cadence-note { font-size: 9pt; margin: 0.5mm 0 0 1mm; }
+.cadence-note.sol { font-weight: 700; }
+.cadence-note.hint-small { text-align: left; }

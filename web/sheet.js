@@ -234,6 +234,149 @@
     return svg;
   }
 
+  // ---------------------------------------------------------------- Kadenz-Zeile
+
+  // Eine Kadenz: jeder Akkord in einem eigenen Takt; Klavier-/Chorsatz auf zwei Systemen.
+  // Vorgegebenes schwarz, Lösung rot; liegende Töne in der Lösung gestrichelt verbunden.
+  function cadenceRow(host, task, width, solution, scale) {
+    let H = 300;
+    const { ctx, svg } = surface(host, width, H, scale);
+    const ns = "http://www.w3.org/2000/svg";
+    const four = task.satz === "vierstimmig";
+    const grand = four || !!task.bass;
+    const fifths = task.keysig ? task.fifths : null;
+    const accFifths = task.keysig ? task.fifths : null;
+    const n = task.fns.length;
+    const probe = new VF.Stave(0, 0, 300).addClef("treble");
+    if (fifths != null) probe.addKeySignature(M.vfKeySpec(fifths));
+    const extra = probe.getNoteStartX() - probe.getX();
+    const barW = Math.floor((width - 2 - extra) / n);
+    const TOP = -12, GAP_Y = 96;
+    const xs = [], yv = [];
+    let lowest = 0, bottomLine = 0;
+    const text = (x, y, str, opt) => {
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-size", opt.size || 15); t.setAttribute("font-weight", opt.bold ? "700" : "600");
+      t.setAttribute("fill", opt.color || "#222");
+      t.style.fontFamily = "var(--sheet-font)";
+      t.textContent = str;
+      svg.appendChild(t);
+    };
+    for (let b = 0; b < n; b++) {
+      const x = b === 0 ? 0 : extra + b * barW;
+      const w = b === 0 ? extra + barW : barW;
+      const st = new VF.Stave(x, TOP, w);
+      const sb = grand ? new VF.Stave(x, TOP + GAP_Y, w) : null;
+      if (b === 0) {
+        st.addClef("treble"); if (fifths != null) st.addKeySignature(M.vfKeySpec(fifths));
+        if (sb) { sb.addClef("bass"); if (fifths != null) sb.addKeySignature(M.vfKeySpec(fifths)); }
+      }
+      if (b === n - 1) { st.setEndBarType(VF.Barline.type.END); if (sb) sb.setEndBarType(VF.Barline.type.END); }
+      st.setContext(ctx).draw();
+      if (sb) {
+        sb.setContext(ctx).draw();
+        if (b === 0) {
+          new VF.StaveConnector(st, sb).setType("brace").setContext(ctx).draw();
+          new VF.StaveConnector(st, sb).setType("singleLeft").setContext(ctx).draw();
+        }
+        new VF.StaveConnector(st, sb).setType(b === n - 1 ? "boldDoubleRight" : "singleRight").setContext(ctx).draw();
+      }
+      bottomLine = (sb || st).getYForLine(4);
+      const cx = (st.getNoteStartX() + st.getNoteEndX()) / 2;
+      xs[b] = cx;
+      // Was steht in diesem Takt? groups: [{ stave, clef, pitches, sol }]
+      const groups = [];
+      const upGiven = task.givenUpper[b], bassGiven = task.givenBass[b];
+      const showUp = upGiven || (solution && task.solvable !== false);
+      const showBass = bassGiven || (solution && task.solvable !== false);
+      if (four) {
+        const v = task.voices ? task.voices[b] : null;
+        if (v && showUp) {
+          if (task.layout === "chor") {
+            groups.push({ stave: st, clef: "violin", pitches: [v[0]], sol: !upGiven, stem: 1, voice: [0] });
+            groups.push({ stave: st, clef: "violin", pitches: [v[1]], sol: !upGiven, stem: -1, voice: [1] });
+          } else groups.push({ stave: st, clef: "violin", pitches: v.slice(0, 3), sol: !upGiven, voice: [0, 1, 2] });
+        }
+        if (task.layout === "chor") {
+          if (v && showUp) groups.push({ stave: sb, clef: "bass", pitches: [v[2]], sol: !upGiven, stem: 1, voice: [2] });
+          if (v && showBass) groups.push({ stave: sb, clef: "bass", pitches: [v[3]], sol: !bassGiven, stem: -1 });
+        } else if (v && showBass) {
+          groups.push({ stave: sb, clef: "bass", pitches: [v[3]], sol: !bassGiven });
+        }
+        if (!v && bassGiven && task.bass) groups.push({ stave: sb, clef: "bass", pitches: [task.bass[b]], sol: false });
+      } else {
+        if (showUp) groups.push({ stave: st, clef: "violin", pitches: task.upper[b], sol: !upGiven });
+        if (task.bass && showBass) groups.push({ stave: sb, clef: "bass", pitches: [task.bass[b]], sol: !bassGiven });
+      }
+      yv[b] = {};
+      for (const stave of [st, sb]) {
+        const gs = groups.filter((g) => g.stave === stave);
+        if (!gs.length) continue;
+        const made = gs.map((g) => {
+          const sorted = g.pitches.slice().sort((p, q) => M.diatonic(p) - M.diatonic(q));
+          const note = new VF.StaveNote({ keys: sorted.map(M.vfKey), duration: "w", clef: M.CLEFS[g.clef].vf,
+            ...(g.stem ? { stemDirection: g.stem } : { autoStem: true }) });
+          addAccidentals(note, sorted, accFifths);
+          note.setStave(stave);
+          return { g, note, sorted };
+        });
+        const voices = made.map((m) => new VF.Voice({ numBeats: 4, beatValue: 4 }).addTickables([m.note]));
+        new VF.Formatter().joinVoices(voices).format(voices, 10);
+        const first = made[0].note;
+        const tc = first.getTickContext();
+        tc.setX(tc.getX() + cx - (first.getAbsoluteX() + first.getGlyphWidth() / 2));
+        for (const m of made) {
+          if (m.note.getTickContext() !== tc) {
+            const t2 = m.note.getTickContext();
+            t2.setX(t2.getX() + cx - (m.note.getAbsoluteX() + m.note.getGlyphWidth() / 2));
+          }
+          m.note.setContext(ctx);
+          if (m.g.sol) colorize(m.note);
+          m.note.draw();
+          const ys = m.note.getYs();
+          lowest = Math.max(lowest, ...ys);
+          (m.g.voice || []).forEach((vi) => {
+            const p = task.voices[b][vi];
+            yv[b][vi] = { y: ys[m.sorted.indexOf(p)], sol: m.g.sol };
+          });
+        }
+      }
+    }
+    // Liegende Töne (gleicher Ton in derselben Stimme) in der Lösung gestrichelt verbinden
+    if (solution && four && task.voices) {
+      for (let b = 0; b + 1 < n; b++) for (let k = 0; k < 3; k++) {
+        const a = yv[b][k], c = yv[b + 1][k];
+        if (!a || !c || !(a.sol || c.sol)) continue;
+        if (M.midi(task.voices[b][k]) !== M.midi(task.voices[b + 1][k])) continue;
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", `M ${xs[b] + 11} ${a.y} L ${xs[b + 1] - 11} ${c.y}`);
+        path.setAttribute("stroke", SOL); path.setAttribute("stroke-width", "1.4"); path.setAttribute("stroke-dasharray", "4 3");
+        path.setAttribute("fill", "none");
+        svg.appendChild(path);
+      }
+    }
+    // Beschriftung unter den Takten: Funktionen/Stufen (bei „bestimmen“ als Antwortlinie), in der Lösung Akkordnamen
+    const labelY = Math.max(bottomLine + 30, lowest + 24);
+    for (let b = 0; b < n; b++) {
+      if (task.mode === "bestimmen") {
+        const line = document.createElementNS(ns, "path");
+        line.setAttribute("d", `M ${xs[b] - 24} ${labelY + 5} H ${xs[b] + 24}`);
+        line.setAttribute("stroke", "#222"); line.setAttribute("stroke-width", "1");
+        svg.appendChild(line);
+        if (solution) text(xs[b], labelY, task.labels[b], { bold: true, color: SOL });
+      } else {
+        text(xs[b], labelY, task.labels[b], { bold: true });
+      }
+      if (solution) text(xs[b], labelY + 19, task.names[b], { size: 13, color: SOL });
+    }
+    H = labelY + (solution ? 26 : 12);
+    svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+    svg.setAttribute("height", Math.round(H * scale));
+    svg.style.height = `${Math.round(H * scale)}px`;
+    return svg;
+  }
+
   // ---------------------------------------------------------------- Rhythmus-Zeile
 
   function rhythmNotes(bar, opts) {
@@ -514,6 +657,23 @@
     });
   }
 
+  function cadenceRows(block, tasks, opts) {
+    return tasks.map((task, n) => {
+      const row = el("div", "scale-row cadence-row");
+      row.dataset.block = opts.blockIndex;
+      row.dataset.task = opts.ids[n];
+      row.dataset.pos = n;
+      const label = K.taskLabel(opts.numbering, n);
+      row.appendChild(el("div", "scale-head", `${label ? `<span class="num">${esc(label)}</span>` : ""}<span class="prompt-inline">${esc(task.prompt)}</span>`));
+      const host = el("div", "staff");
+      row.appendChild(host);
+      cadenceRow(host, task, CONTENT_W - 4, opts.solution, opts.scale);
+      if (opts.solution && task.solvable === false) row.appendChild(el("div", "cadence-note sol", "Lösung durch die Lehrkraft"));
+      else if (opts.solution && task.hint) row.appendChild(el("div", "cadence-note hint-small sol-note", esc(task.hint)));
+      return row;
+    });
+  }
+
   // ---------------------------------------------------------------- Blatt
 
   function blockElements(sheet, block, bi, opts) {
@@ -532,7 +692,8 @@
     let rows;
     try {
       rows = block.type === "rhythmus" ? rhythmRows(block, shown, o2)
-        : block.type === "tonleitern" ? scaleRows(block, shown, o2) : staffRows(block, shown, o2);
+        : block.type === "tonleitern" ? scaleRows(block, shown, o2)
+          : block.type === "kadenzen" ? cadenceRows(block, shown, o2) : staffRows(block, shown, o2);
     } finally {
       if (jazz) VF.setFonts(...fontsBefore);
     }

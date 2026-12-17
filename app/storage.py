@@ -120,7 +120,7 @@ def _clean_setting(key: str, value: str) -> str:
 
 
 PRESET_LEVELS = {"standard"} | {str(g) for g in range(5, 14)}
-PRESET_TYPES = {"noten", "intervalle", "akkorde", "rhythmus", "tonleitern"}
+PRESET_TYPES = {"noten", "intervalle", "akkorde", "rhythmus", "tonleitern", "kadenzen"}
 
 
 def _clean_presets(value: str) -> str:
