@@ -213,6 +213,14 @@
       ok(t.notes.every((n) => Math.abs(n.alter) < 2), t.answer);
     }
   });
+  test("Tonleitern: Schritt-Klammern unter oder über den Noten, ohne Einfluss auf die Aufgaben", () => {
+    eq(K.TYPES.tonleitern.normalize({}).stepsPos, "unten");
+    eq(K.TYPES.tonleitern.normalize({ stepsPos: "quer" }).stepsPos, "unten");
+    const unten = gen(block("tonleitern", 12, { count: 3 }), "A", "pos1");
+    const oben = gen(block("tonleitern", 12, { count: 3, stepsPos: "oben" }), "A", "pos1");
+    eq(oben[0].stepsPos, "oben");
+    eq(JSON.stringify(oben.map((t) => t.notes)), JSON.stringify(unten.map((t) => t.notes)));
+  });
   test("Klassenstufen: eigene Voreinstellungen gelten für neue Aufgaben, nicht für den Blattcode", async () => {
     for (const [g] of K.LEVELS) for (const type of K.TYPE_IDS) ok(K.TYPES[type].normalize(K.TYPES[type].defaults(g)).count > 0);
     K.setPresets({ 7: { noten: { count: 5 } } });

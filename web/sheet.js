@@ -171,6 +171,7 @@
     }).filter((x) => !x.sol || solution);
     const ns = "http://www.w3.org/2000/svg";
     let lowest = stave.getYForLine(4);
+    const headY = [], hasAcc = [];
     if (notes.length) {
       const vf = notes.map((x) => {
         const note = new VF.StaveNote({ keys: [M.vfKey(x.p)], duration: "w", clef: M.CLEFS[task.clef].vf });
@@ -190,30 +191,40 @@
         if (notes[k].sol) colorize(note);
         note.draw();
         lowest = Math.max(lowest, ...note.getYs());
+        headY[notes[k].i] = note.getYs()[0];
+        hasAcc[notes[k].i] = notes[k].acc;
       });
     }
-    // Ganz- und Halbtonschritte (Lösung): Beschriftung 1, ½, 1½ und darunter die Klammer:
-    // Ganzton eckig (⊓), Halbton und übermäßige Sekunde als Dach (∧)
+    // Ganz- und Halbtonschritte (Lösung): schräge Klammer von Notenkopf zu Notenkopf –
+    // Ganzton eckig, Halbton und übermäßige Sekunde als Dach; Beschriftung 1, ½, 1½
     if (solution && task.stepsMode !== "nein") {
-      const y = Math.max(stave.getYForLine(4) + 16, lowest + 14);
-      const shapeTop = y + 20, legs = 9;
+      const below = task.stepsPos !== "oben";
+      const dir = below ? 1 : -1, gapHead = 9, legs = 9;
+      let edge = below ? lowest : 0;
       task.steps.forEach((st, i) => {
-        const x1 = xs[i] + 3, x2 = xs[i + 1] - 3, mid = (xs[i] + xs[i + 1]) / 2;
+        const x1 = xs[i] + 5, x2 = xs[i + 1] - 5, mid = (x1 + x2) / 2;
+        // über den Noten: Vorzeichen ragen nach oben, dort mehr Abstand halten
+        const off = (j) => dir * (!below && hasAcc[j] ? gapHead + 9 : gapHead);
+        const y1 = headY[i] + off(i), y2 = headY[i + 1] + off(i + 1);
+        const t1 = y1 + dir * legs, t2 = y2 + dir * legs;
+        const tm = (t1 + t2) / 2 + dir * 3;
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", st.semis === 2
+          ? `M ${x1} ${y1} L ${x1} ${t1} L ${x2} ${t2} L ${x2} ${y2}`
+          : `M ${x1} ${y1} L ${mid} ${tm} L ${x2} ${y2}`);
+        path.setAttribute("fill", "none"); path.setAttribute("stroke", SOL); path.setAttribute("stroke-width", "1.6");
+        path.setAttribute("stroke-linejoin", "miter");
+        svg.appendChild(path);
+        const ly = (st.semis === 2 ? (t1 + t2) / 2 : tm) + (below ? 15 : -5);
         const t = document.createElementNS(ns, "text");
-        t.setAttribute("x", mid); t.setAttribute("y", y + 14); t.setAttribute("text-anchor", "middle");
+        t.setAttribute("x", mid); t.setAttribute("y", ly); t.setAttribute("text-anchor", "middle");
         t.setAttribute("font-size", "13"); t.setAttribute("font-weight", "700"); t.setAttribute("fill", SOL);
         t.style.fontFamily = "var(--sheet-font)";
         t.textContent = st.label;
         svg.appendChild(t);
-        const path = document.createElementNS(ns, "path");
-        path.setAttribute("d", st.semis === 2
-          ? `M ${x1} ${shapeTop + legs} V ${shapeTop} H ${x2} V ${shapeTop + legs}`
-          : `M ${x1} ${shapeTop + legs} L ${mid} ${shapeTop} L ${x2} ${shapeTop + legs}`);
-        path.setAttribute("fill", "none"); path.setAttribute("stroke", SOL); path.setAttribute("stroke-width", "1.6");
-        path.setAttribute("stroke-linejoin", "miter");
-        svg.appendChild(path);
+        if (below) edge = Math.max(edge, ly + 4);
       });
-      H = Math.max(H, shapeTop + legs + 6);
+      H = Math.max(H, below ? edge + 6 : lowest + 18);
     } else {
       H = Math.max(H, lowest + 18);
     }

@@ -1,5 +1,10 @@
 # Neuerungen
 
+## 0.2.1
+Geändert
+- Tonleitern: Ganz- und Halbtonschritte verbinden die Noten jetzt schräg von Notenkopf zu Notenkopf (Ganzton eckig, Halbton als Dach, übermäßige Sekunde als Dach mit „1½“).
+- Neue Einstellung „Schritt-Klammern“: unter oder über den Noten.
+
 ## 0.2
 Neu
 - Neuer Aufgabentyp Tonleitern: Dur, Moll natürlich, harmonisch und melodisch notieren oder bestimmen; die Lösung zeigt Ganz- und Halbtonschritte.

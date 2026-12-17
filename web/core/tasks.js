@@ -567,12 +567,13 @@
         ...(o.mode !== "bestimmen" ? [{ key: "tonic", label: "Grundton vorgeben", kind: "bool" }] : []),
         { key: "keysig", label: "Vorzeichen", kind: "select", options: [["nein", "als Versetzungszeichen an den Noten"], ["ja", "als Generalvorzeichen (am Anfang der Zeile)"]] },
         { key: "steps", label: "Ganz- und Halbtonschritte", kind: "select", options: [["loesung", "in der Lösung zeigen"], ["aufgabe", "kennzeichnen lassen (und in der Lösung zeigen)"], ["nein", "nicht zeigen"]] },
+        ...(o.steps !== "nein" ? [{ key: "stepsPos", label: "Schritt-Klammern", kind: "select", options: [["unten", "unter den Noten"], ["oben", "über den Noten"]] }] : []),
         F.clefs, F.ranges, F.doubles,
       ];
     },
     defaults(level) {
       const g = grade(level);
-      const base = { mode: "schreiben", count: 4, clefs: ["violin"], ranges: normRanges(), direction: "auf", tonic: true, keysig: "nein", steps: "loesung", doubles: false };
+      const base = { mode: "schreiben", count: 4, clefs: ["violin"], ranges: normRanges(), direction: "auf", tonic: true, keysig: "nein", steps: "loesung", stepsPos: "unten", doubles: false };
       if (g <= 6) return { ...base, forms: ["dur"], maxAcc: 2, count: 3 };
       if (g <= 8) return { ...base, forms: ["dur", "natuerlich"], maxAcc: 3 };
       if (g <= 10) return { ...base, forms: ["dur", "natuerlich", "harmonisch"], maxAcc: 4, clefs: g === 10 ? ["violin", "bass"] : ["violin"] };
@@ -588,6 +589,7 @@
         tonic: o.tonic === undefined ? true : !!o.tonic,
         keysig: oneOf(o.keysig, ["nein", "ja"], "nein"),
         steps: oneOf(o.steps, ["loesung", "aufgabe", "nein"], "loesung"),
+        stepsPos: oneOf(o.stepsPos, ["unten", "oben"], "unten"),
         clefs: subset(o.clefs, CLEF_OPTIONS.map((c) => c[0]), ["violin"]),
         ranges: normRanges(o.ranges),
         doubles: !!o.doubles,
@@ -630,7 +632,7 @@
         const name = scaleName(key, form);
         return {
           type: "tonleitern", mode, clef, notes, steps, form, key, fifths: key.fifths,
-          keysig: o.keysig === "ja", showTonic: mode === "bestimmen" || o.tonic, stepsMode: o.steps,
+          keysig: o.keysig === "ja", showTonic: mode === "bestimmen" || o.tonic, stepsMode: o.steps, stepsPos: o.stepsPos,
           prompt: mode === "schreiben" ? name + (o.direction === "aufab" ? ", auf- und abwärts" : "") : "",
           answer: name,
         };

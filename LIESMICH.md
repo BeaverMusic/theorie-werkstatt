@@ -3,7 +3,7 @@
 Erstellt Arbeitsblätter zur Musiktheorie (DIN A4) mit Lösungsblatt: Noten lesen und
 schreiben, Intervalle, Drei- und Vierklänge und Rhythmus.
 
-Stand: **Version 0.2**. Enthalten sind Editor mit Live-Vorschau, fünf Aufgabentypen
+Stand: **Version 0.2.1**. Enthalten sind Editor mit Live-Vorschau, fünf Aufgabentypen
 mit vielen Einstellungen, Voreinstellungen je Klassenstufe (5–13), Gruppen A–F, PDF-Export,
 Bilder einzelner Aufgaben, Vorlagen, Blattcodes sowie Installation, Update und
 Deinstallation für macOS, Windows und Arch Linux.
@@ -29,7 +29,7 @@ Für PDFs und Bilder nutzt sie einen unsichtbaren Chromium:
 
 ### macOS mit dem Installationsabbild
 
-1. **„Theorie-Werkstatt-0.2.dmg“** von der Releases-Seite
+1. **„Theorie-Werkstatt-0.2.1.dmg“** von der Releases-Seite
    (github.com/BeaverMusic/theorie-werkstatt) doppelklicken. Im Fenster liegen
    die App, eine Verknüpfung zu „Programme“ und eine kurze Anleitung.
 2. **„Theorie-Werkstatt“ doppelklicken.** Die App bietet an, sich selbst nach
