@@ -26,7 +26,7 @@
     code: "",
   };
   const KIND_LABEL = { blaetter: "Blatt", vorlagen: "Vorlage" };
-  const TYPE_COLOR = { noten: "#2f6fb0", intervalle: "#2e8a5f", akkorde: "#a0522d", rhythmus: "#7a4fb5" };
+  const TYPE_COLOR = { noten: "#2f6fb0", intervalle: "#2e8a5f", akkorde: "#a0522d", rhythmus: "#7a4fb5", tonleitern: "#b0862f" };
 
   // ------------------------------------------------------------------ Ladeanzeige
 

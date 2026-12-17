@@ -58,11 +58,14 @@
     return out;
   }
 
-  // Zufälliger Ton im Bereich. acc: "keine" | "einfach"
-  function randomNote(rng, lo, hi, acc, rare) {
+  // Zufälliger Ton im Bereich. acc: "keine" | "einfach" (gemischt) | "nur" (nur Töne mit Vorzeichen);
+  // accTypes: "beide" | "kreuz" (nur ♯) | "be" (nur ♭)
+  function randomNote(rng, lo, hi, acc, rare, accTypes) {
+    const weights = [[0, 3], [1, 2], [-1, 2]].filter(([a]) => !(acc === "nur" && a === 0)
+      && !(accTypes === "kreuz" && a < 0) && !(accTypes === "be" && a > 0));
     for (let k = 0; k < 40; k++) {
       const d = rng.int(lo, hi);
-      const alter = acc === "einfach" ? rng.weighted([[0, 3], [1, 2], [-1, 2]]) : 0;
+      const alter = acc === "einfach" || acc === "nur" ? rng.weighted(weights) : 0;
       const p = M.fromDiatonic(d, alter);
       if (!rare && RARE(p)) continue;
       return p;
@@ -73,6 +76,8 @@
   const inRange = (p, [lo, hi]) => M.diatonic(p) >= lo && M.diatonic(p) <= hi;
   const accOk = (p, o) => {
     if (o.acc === "keine" && p.alter !== 0) return false;
+    if (o.accTypes === "kreuz" && p.alter < 0) return false;
+    if (o.accTypes === "be" && p.alter > 0) return false;
     if (Math.abs(p.alter) >= 2 && !o.doubles) return false;
     if (!o.rare && !o.doubles && RARE(p)) return false;
     return true;
@@ -83,7 +88,8 @@
     count: (min, max) => ({ key: "count", label: "Anzahl Aufgaben", kind: "number", min, max }),
     clefs: { key: "clefs", label: "Schlüssel", kind: "checks", options: CLEF_OPTIONS },
     ranges: { key: "ranges", label: "Tonbereich", kind: "ranges" },
-    acc: { key: "acc", label: "Vorzeichen", kind: "select", options: [["keine", "keine (nur Stammtöne)"], ["einfach", "♯ und ♭"]] },
+    acc: { key: "acc", label: "Vorzeichen", kind: "select", options: [["keine", "keine (nur Stammtöne)"], ["einfach", "Stammtöne und Töne mit Vorzeichen"], ["nur", "nur Töne mit Vorzeichen"]] },
+    accTypes: { key: "accTypes", label: "Welche Vorzeichen", kind: "select", options: [["beide", "♯ und ♭"], ["kreuz", "nur ♯"], ["be", "nur ♭"]] },
     rare: { key: "rare", label: "auch eis, his, ces, fes", kind: "bool" },
     doubles: { key: "doubles", label: "Doppelvorzeichen erlauben (𝄪, 𝄫)", kind: "bool" },
   };
@@ -97,7 +103,7 @@
       return [
         { key: "mode", label: "Aufgabe", kind: "select", options: [["lesen", "Noten benennen"], ["schreiben", "Noten notieren"], ["gemischt", "gemischt"]] },
         F.count(1, 40), F.clefs, F.ranges, F.acc,
-        ...(o.acc === "einfach" ? [F.rare] : []),
+        ...(o.acc !== "keine" ? [F.accTypes, F.rare] : []),
         { key: "octave", label: "mit Oktavbezeichnung (z. B. c', a'')", kind: "bool" },
       ];
     },
@@ -117,7 +123,8 @@
         count: clamp(asInt(o.count, 12), 1, 40),
         clefs: subset(o.clefs, CLEF_OPTIONS.map((c) => c[0]), ["violin"]),
         ranges: normRanges(o.ranges),
-        acc: oneOf(o.acc, ["keine", "einfach"], "keine"),
+        acc: oneOf(o.acc, ["keine", "einfach", "nur"], "keine"),
+        accTypes: oneOf(o.accTypes, ["beide", "kreuz", "be"], "beide"),
         rare: !!o.rare, octave: !!o.octave,
       };
     },
@@ -131,7 +138,7 @@
     generate(rng, o, ctx) {
       const clef = rng.pick(o.clefs);
       const [lo, hi] = o.ranges[clef];
-      const note = randomNote(rng, lo, hi, o.acc, o.rare);
+      const note = randomNote(rng, lo, hi, o.acc, o.rare, o.accTypes);
       const mode = o.mode === "gemischt" ? rng.pick(["lesen", "schreiben"]) : o.mode;
       const answer = M.name(note, { octave: o.octave, style: ctx.style });
       return { type: "noten", mode, clef, notes: [note], prompt: mode === "schreiben" ? answer : "", answer,
@@ -155,7 +162,7 @@
         ...(o.detail === "fein" ? [{ key: "qualities", label: "Qualitäten", kind: "checks", options: [["r", "rein"], ["g", "groß"], ["k", "klein"], ["v", "vermindert"], ["ü", "übermäßig"]] }] : []),
         { key: "direction", label: "Richtung", kind: "select", options: [["auf", "aufwärts"], ["ab", "abwärts"], ["beide", "auf- und abwärts"]] },
         { key: "layout", label: "Darstellung", kind: "select", options: [["melodisch", "melodisch (nacheinander)"], ["harmonisch", "harmonisch (übereinander)"], ["gemischt", "gemischt"]] },
-        F.clefs, F.ranges, F.acc, ...(o.acc === "einfach" ? [F.rare] : []), F.doubles,
+        F.clefs, F.ranges, F.acc, ...(o.acc !== "keine" ? [F.accTypes, F.rare] : []), F.doubles,
         { key: "short", label: "Lösung abgekürzt (g3, k6, r5)", kind: "bool" },
       ];
     },
@@ -184,7 +191,8 @@
         layout: oneOf(o.layout, ["melodisch", "harmonisch", "gemischt"], "melodisch"),
         clefs: subset(o.clefs, CLEF_OPTIONS.map((c) => c[0]), ["violin"]),
         ranges: normRanges(o.ranges),
-        acc: oneOf(o.acc, ["keine", "einfach"], "keine"),
+        acc: oneOf(o.acc, ["keine", "einfach", "nur"], "keine"),
+        accTypes: oneOf(o.accTypes, ["beide", "kreuz", "be"], "beide"),
         rare: !!o.rare, doubles: !!o.doubles, short: !!o.short,
       };
     },
@@ -212,7 +220,7 @@
         const dir = o.direction === "beide" ? rng.pick([1, -1]) : o.direction === "ab" ? -1 : 1;
         const harmonic = n > 1 && (o.layout === "harmonisch" || (o.layout === "gemischt" && rng.chance(0.5)));
         if (n === 1 && dir === -1) continue;
-        const a = randomNote(rng, range[0], range[1], o.acc, o.rare);
+        const a = randomNote(rng, range[0], range[1], o.acc, o.rare, o.accTypes);
         const b = M.transpose(a, n, q, dir);
         if (!inRange(b, range) || !accOk(a, o) || !accOk(b, o)) continue;
         const name = o.detail === "fein" ? M.intervalName(n, q, { short: o.short }) : M.INTERVAL_NAMES[n - 1];
@@ -264,7 +272,7 @@
       }
       fields.push(
         { key: "inversions", label: "Umkehrungen", kind: "select", options: [["nein", "nur Grundstellung"], ["ja", "mit Umkehrungen"], ["benennen", "mit Umkehrungen, Umkehrung benennen"]] },
-        F.clefs, F.ranges, F.acc, ...(o.acc === "einfach" ? [F.rare] : []), F.doubles,
+        F.clefs, F.ranges, F.acc, ...(o.acc !== "keine" ? [F.accTypes, F.rare] : []), F.doubles,
       );
       return fields;
     },
@@ -297,13 +305,14 @@
         inversions: oneOf(o.inversions, ["nein", "ja", "benennen"], "nein"),
         clefs: subset(o.clefs, CLEF_OPTIONS.map((c) => c[0]), ["violin"]),
         ranges: normRanges(o.ranges),
-        acc: oneOf(o.acc, ["keine", "einfach"], "keine"),
+        acc: oneOf(o.acc, ["keine", "einfach", "nur"], "keine"),
+        accTypes: oneOf(o.accTypes, ["beide", "kreuz", "be"], "beide"),
         rare: !!o.rare, doubles: !!o.doubles,
       };
     },
     title: (o) => (o.naming === "funktion" ? "Funktionen" : o.naming === "stufe" ? "Stufenakkorde" : "Drei- und Vierklänge"),
     instruction(o) {
-      const inv = o.inversions === "benennen" ? " und gib die Umkehrung an" : "";
+      const inv = o.inversions === "benennen" && o.naming !== "symbol" ? " und gib die Umkehrung an" : "";
       const what = { art: "Grundton und Akkordart", symbol: "das Akkordsymbol", stufe: "die Stufe", funktion: "die Funktion" }[o.naming];
       if (o.mode === "bestimmen") return `Bestimme ${what}${inv}.`;
       if (o.mode === "schreiben") return o.naming === "stufe" || o.naming === "funktion"
@@ -345,7 +354,7 @@
         } else {
           const types = o.triads.concat(o.sevenths7);
           type = rng.pick(types);
-          rootNote = randomNote(rng, range[0], range[1], o.acc, o.rare);
+          rootNote = randomNote(rng, range[0], range[1], o.acc, o.rare, o.accTypes);
           chordNotes = M.chordNotes(rootNote, type, 0);
         }
         const size = M.CHORDS[type].size;
@@ -527,9 +536,121 @@
     return rng.shuffle(out);
   }
 
+  // ---------------------------------------------------------------- Tonleitern
+
+  const SCALE_FORMS = [["dur", "Dur"], ["natuerlich", "Moll (natürlich)"], ["harmonisch", "Moll (harmonisch)"], ["melodisch", "Moll (melodisch)"]];
+  // Intervalle vom Grundton aus (aufwärts)
+  const SCALE_STEPS = {
+    dur: [[2, "g"], [3, "g"], [4, "r"], [5, "r"], [6, "g"], [7, "g"]],
+    natuerlich: [[2, "g"], [3, "k"], [4, "r"], [5, "r"], [6, "k"], [7, "k"]],
+    harmonisch: [[2, "g"], [3, "k"], [4, "r"], [5, "r"], [6, "k"], [7, "g"]],
+    melodisch: [[2, "g"], [3, "k"], [4, "r"], [5, "r"], [6, "g"], [7, "g"]], // abwärts wie natürlich
+  };
+  const STEP_LABEL = { 1: "½", 2: "1", 3: "1½" }; // Halbtöne → Ganz-/Halbtonschritt
+  function scaleUp(t, form) {
+    return [t, ...SCALE_STEPS[form].map(([n, q]) => M.transpose(t, n, q, 1)), M.transpose(t, 8, "r", 1)];
+  }
+  function scaleName(key, form) {
+    return form === "dur" ? M.keyName(key) : `${M.keyName(key)} (${{ natuerlich: "natürlich", harmonisch: "harmonisch", melodisch: "melodisch" }[form]})`;
+  }
+
+  const tonleitern = {
+    label: "Tonleitern",
+    short: "Tonleitern",
+    schema(o) {
+      return [
+        { key: "mode", label: "Aufgabe", kind: "select", options: [["schreiben", "Tonleitern notieren"], ["bestimmen", "Tonleitern bestimmen"], ["gemischt", "gemischt"]] },
+        F.count(1, 12),
+        { key: "forms", label: "Tonleitern", kind: "checks", options: SCALE_FORMS },
+        { key: "maxAcc", label: "Tonarten bis zu wie vielen Vorzeichen", kind: "number", min: 0, max: 7 },
+        { key: "direction", label: "Richtung", kind: "select", options: [["auf", "aufwärts"], ["aufab", "auf- und abwärts"]] },
+        ...(o.mode !== "bestimmen" ? [{ key: "tonic", label: "Grundton vorgeben", kind: "bool" }] : []),
+        { key: "keysig", label: "Vorzeichen", kind: "select", options: [["nein", "als Versetzungszeichen an den Noten"], ["ja", "als Generalvorzeichen (am Anfang der Zeile)"]] },
+        { key: "steps", label: "Ganz- und Halbtonschritte", kind: "select", options: [["loesung", "in der Lösung zeigen"], ["aufgabe", "kennzeichnen lassen (und in der Lösung zeigen)"], ["nein", "nicht zeigen"]] },
+        F.clefs, F.ranges, F.doubles,
+      ];
+    },
+    defaults(level) {
+      const g = grade(level);
+      const base = { mode: "schreiben", count: 4, clefs: ["violin"], ranges: normRanges(), direction: "auf", tonic: true, keysig: "nein", steps: "loesung", doubles: false };
+      if (g <= 6) return { ...base, forms: ["dur"], maxAcc: 2, count: 3 };
+      if (g <= 8) return { ...base, forms: ["dur", "natuerlich"], maxAcc: 3 };
+      if (g <= 10) return { ...base, forms: ["dur", "natuerlich", "harmonisch"], maxAcc: 4, clefs: g === 10 ? ["violin", "bass"] : ["violin"] };
+      return { ...base, forms: SCALE_FORMS.map((f) => f[0]), maxAcc: 5, clefs: ["violin", "bass"], direction: "aufab" };
+    },
+    normalize(o) {
+      return {
+        mode: oneOf(o.mode, ["schreiben", "bestimmen", "gemischt"], "schreiben"),
+        count: clamp(asInt(o.count, 4), 1, 12),
+        forms: subset(o.forms, SCALE_FORMS.map((f) => f[0]), ["dur"]),
+        maxAcc: clamp(asInt(o.maxAcc, 2), 0, 7),
+        direction: oneOf(o.direction, ["auf", "aufab"], "auf"),
+        tonic: o.tonic === undefined ? true : !!o.tonic,
+        keysig: oneOf(o.keysig, ["nein", "ja"], "nein"),
+        steps: oneOf(o.steps, ["loesung", "aufgabe", "nein"], "loesung"),
+        clefs: subset(o.clefs, CLEF_OPTIONS.map((c) => c[0]), ["violin"]),
+        ranges: normRanges(o.ranges),
+        doubles: !!o.doubles,
+      };
+    },
+    title: () => "Tonleitern",
+    instruction(o) {
+      const mark = o.steps === "aufgabe" ? " Kennzeichne die Halbtonschritte." : "";
+      const dir = o.direction === "aufab" ? " auf- und abwärts" : "";
+      if (o.mode === "bestimmen") return `Bestimme die Tonleitern.${mark}`;
+      if (o.mode === "schreiben") return `Notiere die angegebenen Tonleitern${dir}${o.keysig === "ja" ? "" : " mit Versetzungszeichen"}.${mark}`;
+      return `Notiere bzw. bestimme die Tonleitern${dir}.${mark}`;
+    },
+    generate(rng, o) {
+      const mode = o.mode === "gemischt" ? rng.pick(["schreiben", "bestimmen"]) : o.mode;
+      for (let k = 0; k < 200; k++) {
+        const clef = rng.pick(o.clefs);
+        const range = o.ranges[clef];
+        const form = rng.pick(o.forms);
+        const key = { fifths: rng.int(-o.maxAcc, o.maxAcc), mode: form === "dur" ? "dur" : "moll" };
+        const t = M.tonic(key);
+        let notes = scaleUp(t, form);
+        if (o.direction === "aufab") {
+          const down = form === "melodisch" ? scaleUp(t, "natuerlich") : notes;
+          notes = notes.concat(down.slice(0, -1).reverse());
+        }
+        if (!o.doubles && notes.some((n) => Math.abs(n.alter) >= 2)) continue;
+        // Oktavlage so wählen, dass die Tonleiter in den Tonbereich passt
+        const fits = [];
+        for (let sh = -4; sh <= 4; sh++) {
+          const moved = notes.map((n) => P(n.step, n.alter, n.octave + sh));
+          if (moved.every((n) => inRange(n, range))) fits.push(moved);
+        }
+        if (!fits.length) continue;
+        notes = rng.pick(fits);
+        const steps = notes.slice(1).map((n, i) => {
+          const semis = Math.abs(M.midi(n) - M.midi(notes[i]));
+          return { semis, label: STEP_LABEL[semis] || String(semis / 2) };
+        });
+        const name = scaleName(key, form);
+        return {
+          type: "tonleitern", mode, clef, notes, steps, form, key, fifths: key.fifths,
+          keysig: o.keysig === "ja", showTonic: mode === "bestimmen" || o.tonic, stepsMode: o.steps,
+          prompt: mode === "schreiben" ? name + (o.direction === "aufab" ? ", auf- und abwärts" : "") : "",
+          answer: name,
+        };
+      }
+      throw new Error("Mit diesen Einstellungen lassen sich keine Tonleitern bilden. Bitte den Tonbereich auf mindestens eine Oktave vergrößern oder Doppelvorzeichen erlauben.");
+    },
+    key: (t) => `${t.form}:${t.fifths}:${t.clef}`,
+  };
+
   // ---------------------------------------------------------------- Bausteine und Blätter
 
-  const TYPES = { noten, intervalle, akkorde, rhythmus };
+  const TYPES = { noten, intervalle, akkorde, rhythmus, tonleitern }; // Reihenfolge nicht ändern (Blattcode)
+
+  // Notenschrift je Baustein: klassisch (Bravura) oder Jazz (Petaluma, handschriftlich)
+  const FONT_FIELD = { key: "font", label: "Notenschrift", kind: "select", options: [["klassisch", "klassisch"], ["jazz", "Jazz (handschriftlich, Petaluma)"]] };
+  for (const t of Object.values(TYPES)) {
+    const schema = t.schema, normalize = t.normalize;
+    t.schema = (o) => [...schema(o), FONT_FIELD];
+    t.normalize = (o) => ({ ...normalize(o), font: oneOf(o.font, ["klassisch", "jazz"], "klassisch") });
+  }
   const TYPE_IDS = Object.keys(TYPES);
 
   // Eigene Voreinstellungen je Klassenstufe (aus den Einstellungen): { "7": { noten: {…}, … } }.
@@ -632,7 +753,7 @@
   const GROUPS = ["A", "B", "C", "D", "E", "F"];
 
   root.TW.tasks = {
-    GENERATOR_VERSION, LEVELS, CLEF_OPTIONS, TYPES, TYPE_IDS, FUNCTIONS, GROUPS, levelOf,
+    GENERATOR_VERSION, LEVELS, SCALE_FORMS, CLEF_OPTIONS, TYPES, TYPE_IDS, FUNCTIONS, GROUPS, levelOf,
     setPresets, presetOpts, optsDiff, newBlock, taskOrder, moveTask,
     BLOCK_NUMBERING, TASK_NUMBERING, numbering, blockLabel, taskLabel, generateBlock, blockTitle, blockInstruction, chordArtName, normRanges,
   };

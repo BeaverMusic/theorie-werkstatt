@@ -1,3 +1,6 @@
+/* Jazz-Notenschrift (Petaluma, Steinberg, SIL Open Font License) */
+@font-face { font-family: "Petaluma"; src: url("vendor/vexflow/Petaluma.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Petaluma Script"; src: url("vendor/vexflow/PetalumaScript.woff2") format("woff2"); font-display: block; }
 /* Arbeitsblätter (A4 hoch). Druckfreundlich: schwarz-weiß, keine Flächen, viel Platz zum Schreiben. */
 .page {
   --sheet-font: 'Source Sans 3', sans-serif;
@@ -68,3 +71,11 @@ svg .tw-sol, svg .tw-sol * { fill: var(--sol); stroke: var(--sol); }
 /* Bildexport einzelner Bausteine */
 .export-block { width: 182mm; padding: 2mm 3mm; background: #fff; color: #111; font-family: var(--sheet-font); font-size: 11pt; box-sizing: content-box; }
 .export-block .block-head { margin-top: 0; }
+.jazz-text .prompt, .jazz-text .answer .sol, .jazz-text .hint-small .sol { font-family: "Petaluma Script", var(--sheet-font); font-weight: 400; font-size: 12.5pt; }
+
+.scale-row { margin: 1.5mm 0 3mm; }
+.scale-head { display: flex; gap: 2.5mm; align-items: baseline; margin-left: 0.5mm; }
+.scale-head .num { font-size: 9.5pt; font-weight: 700; color: #111; }
+.scale-head .prompt-inline { font-weight: 700; font-size: 11pt; }
+.scale-answer { display: flex; align-items: flex-end; gap: 2mm; margin: 0 0 0 8mm; width: 90mm; font-size: 10pt; }
+.scale-answer .answer { flex: 1; }

@@ -202,6 +202,10 @@ ziehen; die Nummern passen sich an. Das Kreuz entfernt einen Block. Unter „Üb
 lassen sich die Texte auf dem Blatt ändern; leere Felder bekommen einen passenden
 Standardtext.
 
+**Notenschrift:** Jede Aufgabe kann statt der klassischen Notenschrift die
+handschriftliche Jazz-Schrift Petaluma verwenden, z. B. für Vierklänge mit
+Akkordsymbolen (die Symbole stehen dann ebenfalls in Jazz-Schrift).
+
 **Nummerierung:** Im Editor unter „Nummerierung“ lassen sich die Nummern der
 Aufgaben (im Kreis, 1., I., A) oder keine) und der Teilaufgaben (1, 2, 3,
 a), b), c) oder keine) einstellen. „beginnt mit“ setzt die erste Nummer, etwa
@@ -210,7 +214,9 @@ wenn ein Blatt an ein anderes anschließt.
 **Aufgabentypen:**
 
 - **Noten lesen und schreiben:** Noten benennen oder angegebene Töne notieren, mit
-  oder ohne Oktavbezeichnung. Seltene Töne wie eis, his, ces und fes lassen sich
+  oder ohne Oktavbezeichnung. Unter „Vorzeichen“ lassen sich Stammtöne, Töne mit
+  Vorzeichen oder beides wählen, unter „Welche Vorzeichen“ nur ♯ oder nur ♭
+  (gilt ebenso für Intervalle und Akkorde). Seltene Töne wie eis, his, ces und fes lassen sich
   zuschalten.
 - **Intervalle:** bestimmen oder notieren; Grobbestimmung (Terz, Sexte) oder
   Feinbestimmung (große Terz, verminderte Quinte …), bis zur Doppeloktave,
@@ -220,6 +226,13 @@ wenn ein Blatt an ein anderes anschließt.
   Benennung als Grundton und Akkordart (C-Dur, verminderter Dreiklang auf h), als
   Akkordsymbol (C, Am, G7), als Stufe (I–VII) oder als Funktion (T, S, D, Tp …) in
   einer Tonart.
+- **Tonleitern:** notieren (vom vorgegebenen Grundton aus) oder bestimmen; Dur
+  und Moll natürlich, harmonisch und melodisch (abwärts natürlich), aufwärts
+  oder auf- und abwärts, mit Versetzungszeichen oder Generalvorzeichen. Die
+  Lösung zeigt die Ganz- und Halbtonschritte: Ganztonschritte mit eckiger
+  Klammer (1), Halbtonschritte als Dach (½), die übermäßige Sekunde im
+  harmonischen Moll als Dach mit 1½; auf Wunsch sollen die Schülerinnen und Schüler sie selbst
+  kennzeichnen.
 - **Rhythmus:** fehlende Notenwerte in einen Takt eintragen, Taktstriche setzen
   oder die Taktart bestimmen. Taktarten von 2/4 bis 12/8, auch 5/4 und 7/8 mit
   wählbarer Gruppierung. Pausen, Sechzehntel, Punktierungen, Haltebögen, Triolen
@@ -298,7 +311,7 @@ Fehlerprotokoll).
 ## Hinweise
 
 - **Schriften und Noten:** Alle Schriften und der Notensatz (VexFlow mit der
-  Notenschrift Bravura) liegen der App bei. Vorschau, PDF und Bilder sehen auch
+  Notenschriften Bravura und Petaluma) liegen der App bei. Vorschau, PDF und Bilder sehen auch
   offline gleich aus.
 - **Sicherheit:** Die App läuft nur auf deinem Rechner, von außen ist sie
   nicht erreichbar. Sie antwortet nur dem Fenster, das sie selbst geöffnet hat:
@@ -318,6 +331,6 @@ Theorie-Werkstatt steht unter der European Union Public Licence (EUPL) v. 1.2,
 siehe `LICENSE`. Copyright © 2026 BeaverMusic.
 
 VexFlow (`web/vendor/vexflow`) steht unter der MIT-Lizenz, die Notenschriften
-Bravura und Academico unter der SIL Open Font License 1.1; die Lizenztexte liegen
+Bravura, Academico, Petaluma und Petaluma Script unter der SIL Open Font License 1.1; die Lizenztexte liegen
 im selben Ordner. Die Schriften im Ordner `web/fonts` stehen unter der SIL Open
 Font License 1.1, die Urheber stehen in `web/fonts/LIZENZ.txt`.

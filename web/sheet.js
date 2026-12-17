@@ -38,7 +38,8 @@
   function fontsReady(settings) {
     const family = (settings && settings.font_body) || DEFAULT_FONT;
     const wanted = ["30px Bravura", "14px Academico", `14px "${family}"`, `bold 14px "${family}"`];
-    if (!fontsPromise) fontsPromise = Promise.all(["30px Bravura", "14px Academico"].map((f) => document.fonts.load(f).catch(() => null)));
+    const music = ["30px Bravura", "14px Academico", "30px Petaluma", '14px "Petaluma Script"'];
+    if (!fontsPromise) fontsPromise = Promise.all(music.map((f) => document.fonts.load(f).catch(() => null)));
     return Promise.all([fontsPromise, ...wanted.slice(2).map((f) => document.fonts.load(f).catch(() => null))]);
   }
 
@@ -139,6 +140,86 @@
       if (n.sol) colorize(n.note);
       n.note.draw();
     }
+    return svg;
+  }
+
+  // ---------------------------------------------------------------- Tonleiter-Zeile
+
+  // Eine Tonleiter in fester Rasterung von links. Versetzungszeichen stehen an jedem Ton, der von der
+  // Vorzeichnung abweicht, und als Auflösung, wenn derselbe Ton vorher in der Zeile anders stand.
+  function scaleRow(host, task, width, solution, scale) {
+    let H = 150;
+    const { ctx, svg } = surface(host, width, H, scale);
+    const stave = new VF.Stave(0, STAFF_TOP, width, { leftBar: false, rightBar: false });
+    stave.addClef(M.CLEFS[task.clef].vf);
+    const fifths = task.keysig ? task.fifths : null;
+    if (fifths != null) stave.addKeySignature(M.vfKeySpec(fifths));
+    stave.setContext(ctx).draw();
+
+    const n = task.notes.length;
+    const startX = stave.getNoteStartX() + 10;
+    const gap = Math.min(64, (stave.getNoteEndX() - 6 - startX) / n);
+    const xs = task.notes.map((_, i) => startX + gap * (i + 0.5));
+    const last = new Map();
+    const notes = task.notes.map((p, i) => {
+      const keyAlt = fifths == null ? 0 : M.keyAlter(fifths, p.step);
+      const prev = last.get(`${p.step}/${p.octave}`);
+      last.set(`${p.step}/${p.octave}`, p.alter);
+      const acc = p.alter !== keyAlt || (prev !== undefined && prev !== p.alter);
+      const given = task.mode === "bestimmen" || (i === 0 && task.showTonic);
+      return { p, i, acc, sol: !given };
+    }).filter((x) => !x.sol || solution);
+    const ns = "http://www.w3.org/2000/svg";
+    let lowest = stave.getYForLine(4);
+    if (notes.length) {
+      const vf = notes.map((x) => {
+        const note = new VF.StaveNote({ keys: [M.vfKey(x.p)], duration: "w", clef: M.CLEFS[task.clef].vf });
+        if (x.acc) note.addModifier(new VF.Accidental(x.p.alter === 0 ? "n" : M.vfAccidental(x.p.alter)), 0);
+        note.setStave(stave);
+        return note;
+      });
+      const voice = new VF.Voice({ numBeats: 4 * vf.length, beatValue: 4 }).setMode(VF.Voice.Mode.SOFT);
+      voice.addTickables(vf);
+      new VF.Formatter().joinVoices([voice]).format([voice], 10);
+      vf.forEach((note, k) => {
+        const tc = note.getTickContext();
+        tc.setX(tc.getX() + xs[notes[k].i] - (note.getAbsoluteX() + note.getGlyphWidth() / 2));
+      });
+      vf.forEach((note, k) => {
+        note.setContext(ctx);
+        if (notes[k].sol) colorize(note);
+        note.draw();
+        lowest = Math.max(lowest, ...note.getYs());
+      });
+    }
+    // Ganz- und Halbtonschritte (Lösung): Beschriftung 1, ½, 1½ und darunter die Klammer:
+    // Ganzton eckig (⊓), Halbton und übermäßige Sekunde als Dach (∧)
+    if (solution && task.stepsMode !== "nein") {
+      const y = Math.max(stave.getYForLine(4) + 16, lowest + 14);
+      const shapeTop = y + 20, legs = 9;
+      task.steps.forEach((st, i) => {
+        const x1 = xs[i] + 3, x2 = xs[i + 1] - 3, mid = (xs[i] + xs[i + 1]) / 2;
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("x", mid); t.setAttribute("y", y + 14); t.setAttribute("text-anchor", "middle");
+        t.setAttribute("font-size", "13"); t.setAttribute("font-weight", "700"); t.setAttribute("fill", SOL);
+        t.style.fontFamily = "var(--sheet-font)";
+        t.textContent = st.label;
+        svg.appendChild(t);
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", st.semis === 2
+          ? `M ${x1} ${shapeTop + legs} V ${shapeTop} H ${x2} V ${shapeTop + legs}`
+          : `M ${x1} ${shapeTop + legs} L ${mid} ${shapeTop} L ${x2} ${shapeTop + legs}`);
+        path.setAttribute("fill", "none"); path.setAttribute("stroke", SOL); path.setAttribute("stroke-width", "1.6");
+        path.setAttribute("stroke-linejoin", "miter");
+        svg.appendChild(path);
+      });
+      H = Math.max(H, shapeTop + legs + 6);
+    } else {
+      H = Math.max(H, lowest + 18);
+    }
+    svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+    svg.setAttribute("height", Math.round(H * scale));
+    svg.style.height = `${Math.round(H * scale)}px`; // VexFlow setzt die Höhe auch als Stil
     return svg;
   }
 
@@ -403,6 +484,25 @@
     });
   }
 
+  function scaleRows(block, tasks, opts) {
+    return tasks.map((task, n) => {
+      const row = el("div", "scale-row");
+      row.dataset.block = opts.blockIndex;
+      row.dataset.task = opts.ids[n];
+      row.dataset.pos = n;
+      const label = K.taskLabel(opts.numbering, n);
+      row.appendChild(el("div", "scale-head", `${label ? `<span class="num">${esc(label)}</span>` : ""}`
+        + (task.mode === "schreiben" ? `<span class="prompt-inline">${esc(task.prompt)}</span>` : "")));
+      const host = el("div", "staff");
+      row.appendChild(host);
+      scaleRow(host, task, CONTENT_W - 4, opts.solution, opts.scale);
+      if (task.mode === "bestimmen") {
+        row.appendChild(el("div", "scale-answer", `<span>Tonleiter:</span><div class="answer">${opts.solution ? `<span class="sol">${esc(task.answer)}</span>` : "&nbsp;"}</div>`));
+      }
+      return row;
+    });
+  }
+
   // ---------------------------------------------------------------- Blatt
 
   function blockElements(sheet, block, bi, opts) {
@@ -415,7 +515,18 @@
     const ids = K.taskOrder(block).filter((i) => i < tasks.length);
     const shown = ids.map((i) => tasks[i]);
     const o2 = { ...opts, blockIndex: bi, ids, numbering: num };
-    const rows = block.type === "rhythmus" ? rhythmRows(block, shown, o2) : staffRows(block, shown, o2);
+    const jazz = K.TYPES[block.type].normalize(block.opts || {}).font === "jazz";
+    const fontsBefore = VF.getFonts();
+    if (jazz) VF.setFonts("Petaluma", "Petaluma Script");
+    let rows;
+    try {
+      rows = block.type === "rhythmus" ? rhythmRows(block, shown, o2)
+        : block.type === "tonleitern" ? scaleRows(block, shown, o2) : staffRows(block, shown, o2);
+    } finally {
+      if (jazz) VF.setFonts(...fontsBefore);
+    }
+    // Akkordsymbole in der Jazz-Schrift
+    if (jazz && block.type === "akkorde" && K.TYPES.akkorde.normalize(block.opts).naming === "symbol") rows.forEach((r) => r.classList.add("jazz-text"));
     return { head, rows, tasks };
   }
 

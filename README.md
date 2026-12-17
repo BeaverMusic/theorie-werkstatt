@@ -11,6 +11,9 @@ Eine App für den Musikunterricht: Sie erstellt Arbeitsblätter zur Musiktheorie
   Akkordart, Akkordsymbol, Stufe oder Funktion
 - **Rhythmus**: Takte auffüllen, Taktstriche setzen, Taktart bestimmen, in allen
   gängigen Taktarten
+- **Tonleitern** notieren und bestimmen: Dur, Moll natürlich, harmonisch und
+  melodisch, mit Ganz- und Halbtonschritten in der Lösung
+- Notenschrift wahlweise klassisch oder im Jazz-Stil (Petaluma)
 
 Jedes Blatt trägt einen kurzen **Blattcode**, mit dem es sich genau so wieder
 erzeugen lässt. Einzelne Aufgaben lassen sich als Bild (PNG oder JPG) speichern,
@@ -50,6 +53,6 @@ Die EUPL gibt es in allen EU-Amtssprachen mit gleicher Gültigkeit, auch auf
 Deutsch: <https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12>
 
 Enthaltener fremder Code: VexFlow 5 (Notensatz, `web/vendor/vexflow`) steht unter
-der MIT-Lizenz, die mitgelieferten Notenschriften Bravura und Academico unter der
+der MIT-Lizenz, die mitgelieferten Notenschriften Bravura, Academico, Petaluma und Petaluma Script unter der
 SIL Open Font License 1.1 (Lizenztexte im selben Ordner). Die Schriften in
 `web/fonts` stehen unter der SIL Open Font License 1.1 (siehe `web/fonts/LIZENZ.txt`).

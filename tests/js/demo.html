@@ -25,6 +25,7 @@
     const types = (q.get("types") || "noten,intervalle,akkorde,rhythmus").split(",");
     const blocks = types.map((t, i) => ({ ...K.newBlock(t, level), id: "b" + i }));
     if (q.get("opts")) Object.assign(blocks[0].opts, JSON.parse(q.get("opts")));
+    if (q.get("opts1")) Object.assign(blocks[1].opts, JSON.parse(q.get("opts1")));
     const sheet = { title: "Musiktheorie – Übung", seed: q.get("seed") || "demo1234", groups: 2, blocks };
     const r = await Sheet.render(document.getElementById("out"), sheet, { group: "A", solution: q.get("sol") === "1", settings: { header_school: "Musik" }, code: "tw1-demo" });
     window.__log.push(r);

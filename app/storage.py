@@ -120,7 +120,7 @@ def _clean_setting(key: str, value: str) -> str:
 
 
 PRESET_LEVELS = {"standard"} | {str(g) for g in range(5, 14)}
-PRESET_TYPES = {"noten", "intervalle", "akkorde", "rhythmus"}
+PRESET_TYPES = {"noten", "intervalle", "akkorde", "rhythmus", "tonleitern"}
 
 
 def _clean_presets(value: str) -> str:
@@ -281,6 +281,7 @@ def _write_json(path: Path, data: dict) -> None:
 
 
 _summary_cache: dict = {}
+_summary_lock = threading.Lock()  # Blätter und Vorlagen werden gleichzeitig abgefragt
 
 
 def _summary(item_id: str, data: dict) -> dict:
@@ -297,6 +298,11 @@ def _summary(item_id: str, data: dict) -> dict:
 
 def list_items(kind: str) -> list[dict]:
     """Übersicht aller Blätter bzw. Vorlagen. Unveränderte Dateien werden nicht erneut gelesen."""
+    with _summary_lock:
+        return _list_items(kind)
+
+
+def _list_items(kind: str) -> list[dict]:
     result, seen = [], set()
     for f in _kind_dir(kind).glob("*.json"):
         if not ID_RE.match(f.stem):

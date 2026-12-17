@@ -1,5 +1,15 @@
 # Neuerungen
 
+## Nächste Version (Nummer folgt)
+Neu
+- Neuer Aufgabentyp Tonleitern: Dur, Moll natürlich, harmonisch und melodisch notieren oder bestimmen; die Lösung zeigt Ganz- und Halbtonschritte.
+- Vorzeichen exklusiv wählbar: nur Töne mit Vorzeichen, nur ♯ oder nur ♭ (Noten, Intervalle, Akkorde).
+- Jazz-Notenschrift (Petaluma) für jede Aufgabe, Akkordsymbole dann in Jazz-Schrift.
+
+Behoben
+- Die Bibliothek konnte beim Start gelegentlich mit „dictionary changed size during iteration“ scheitern.
+- Bei Akkordsymbolen fordert die Anweisung nicht mehr zusätzlich die Umkehrung (sie steht schon im Symbol).
+
 ## 0.1
 Neu
 - Erste Version der Theorie-Werkstatt.

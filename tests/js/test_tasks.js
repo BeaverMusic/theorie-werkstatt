@@ -175,6 +175,44 @@
     eq(K.taskLabel(num({ tasks: "keine" }), 3), "");
     eq(num({ blocks: "quatsch", start: -3, tasks: 7 }), { blocks: "kreis", start: 1, tasks: "zahl" });
   });
+  test("Vorzeichen exklusiv: nur Töne mit Vorzeichen, nur ♯, nur ♭", () => {
+    for (const [accTypes, ok1] of [["beide", (a) => a !== 0], ["kreuz", (a) => a > 0], ["be", (a) => a < 0]]) {
+      for (let s = 0; s < 10; s++) for (const t of gen(block("noten", 8, { acc: "nur", accTypes, count: 20 }), "A", "ex" + s)) {
+        ok(ok1(t.notes[0].alter), `${accTypes}: ${TW.theory.name(t.notes[0])}`);
+      }
+    }
+    for (let s = 0; s < 10; s++) for (const t of gen(block("noten", 8, { acc: "einfach", accTypes: "kreuz", count: 20 }), "A", "ek" + s)) ok(t.notes[0].alter >= 0);
+    for (let s = 0; s < 10; s++) for (const t of gen(block("intervalle", 9, { acc: "nur", accTypes: "be", count: 12 }), "A", "ei" + s)) {
+      ok(t.notes[0].alter < 0, "Startton mit ♭");
+      ok(t.notes.every((n) => n.alter <= 0), "keine ♯");
+    }
+  });
+  test("Tonleitern: richtige Töne, Schritte und Namen", () => {
+    const WANT = { dur: [2, 2, 1, 2, 2, 2, 1], natuerlich: [2, 1, 2, 2, 1, 2, 2], harmonisch: [2, 1, 2, 2, 1, 3, 1], melodisch: [2, 1, 2, 2, 2, 2, 1] };
+    for (const form of Object.keys(WANT)) for (let s = 0; s < 15; s++) {
+      const b = block("tonleitern", 12, { forms: [form], direction: "aufab", maxAcc: 6, doubles: true, count: 6, clefs: ["violin", "bass"] });
+      for (const t of gen(b, "A", "sc" + s)) {
+        eq(t.notes.length, 15);
+        const up = t.steps.slice(0, 7).map((x) => x.semis);
+        eq(up, WANT[form], `${t.answer} aufwärts`);
+        const down = t.steps.slice(7).map((x) => x.semis).reverse();
+        eq(down, form === "melodisch" ? WANT.natuerlich : WANT[form], `${t.answer} abwärts`);
+        // Stammtöne lückenlos (jede Tonleiter nutzt jeden Stammton genau einmal)
+        eq(new Set(t.notes.slice(0, 7).map((n) => n.step)).size, 7);
+        eq(t.steps.map((x) => x.label).slice(0, 7).join(" "), WANT[form].map((x) => ({ 1: "½", 2: "1", 3: "1½" }[x])).join(" "));
+        const r = b.opts.ranges[t.clef];
+        ok(t.notes.every((n) => M.diatonic(n) >= r[0] && M.diatonic(n) <= r[1]), "im Tonbereich");
+      }
+    }
+    const t = gen(block("tonleitern", 12, { forms: ["harmonisch"], maxAcc: 0, count: 1 }), "A", "x")[0];
+    eq(t.answer, "a-Moll (harmonisch)");
+    eq(t.notes.map((n) => TW.theory.name(n)).slice(0, 8).join(" ").replace(/'/g, "").toLowerCase(), "a h c d e f gis a");
+  });
+  test("Tonleitern: ohne Doppelvorzeichen, wenn nicht erlaubt", () => {
+    for (let s = 0; s < 20; s++) for (const t of gen(block("tonleitern", 12, { forms: ["harmonisch"], maxAcc: 7, count: 8 }), "A", "dd" + s)) {
+      ok(t.notes.every((n) => Math.abs(n.alter) < 2), t.answer);
+    }
+  });
   test("Klassenstufen: eigene Voreinstellungen gelten für neue Aufgaben, nicht für den Blattcode", async () => {
     for (const [g] of K.LEVELS) for (const type of K.TYPE_IDS) ok(K.TYPES[type].normalize(K.TYPES[type].defaults(g)).count > 0);
     K.setPresets({ 7: { noten: { count: 5 } } });
