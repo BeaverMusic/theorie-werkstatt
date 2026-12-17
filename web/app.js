@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "0.1"; // muss zu app/__init__.py passen
+  const APP_VERSION = "0.2"; // muss zu app/__init__.py passen
   const { esc } = window.Sheet;
   const K = TW.tasks, M = TW.theory, RND = TW.random;
   const $ = (sel, root = document) => root.querySelector(sel);

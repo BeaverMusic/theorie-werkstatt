@@ -1,6 +1,6 @@
 # Neuerungen
 
-## Nächste Version (Nummer folgt)
+## 0.2
 Neu
 - Neuer Aufgabentyp Tonleitern: Dur, Moll natürlich, harmonisch und melodisch notieren oder bestimmen; die Lösung zeigt Ganz- und Halbtonschritte.
 - Vorzeichen exklusiv wählbar: nur Töne mit Vorzeichen, nur ♯ oder nur ♭ (Noten, Intervalle, Akkorde).
